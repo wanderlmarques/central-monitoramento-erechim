@@ -1515,8 +1515,35 @@
             const emailEl = document.getElementById('subscription-account-email');
             if (!supabaseClient || !window.__siteUser) return;
             if (emailEl) emailEl.textContent = window.__siteUser.email || '';
-            if (statusEl) statusEl.textContent = 'Consultando seu plano...';
+            const messageEl = document.getElementById('subscription-action-message');
+            const refreshButton = document.getElementById('subscription-refresh-button');
+            if (statusEl) statusEl.textContent = 'Consultando e sincronizando sua assinatura...';
+            if (refreshButton) {
+                refreshButton.disabled = true;
+                refreshButton.textContent = 'Sincronizando...';
+            }
+            if (messageEl) messageEl.textContent = '';
             try {
+                // Confirma o estado diretamente no Mercado Pago pelo backend.
+                // A função exige a sessão autenticada e nunca recebe credenciais do MP pelo navegador.
+                const { data: syncData, error: syncError } =
+                    await supabaseClient.functions.invoke('sync-subscription', {
+                        body: {}
+                    });
+
+                if (syncError) {
+                    let detail = syncError.message || 'Falha ao sincronizar com o Mercado Pago.';
+                    try {
+                        const payload = await syncError.context?.json();
+                        if (payload?.error) detail = payload.error;
+                    } catch (_) {}
+                    console.warn('Sincronização da assinatura não concluída:', detail);
+                    if (messageEl) messageEl.textContent =
+                        `Não foi possível confirmar agora no Mercado Pago: ${detail}`;
+                } else if (syncData?.message && messageEl) {
+                    messageEl.textContent = syncData.message;
+                }
+
                 const { data, error } = await supabaseClient
                     .from('user_subscriptions')
                     .select('plan_id,status,current_period_end,last_payment_status')
@@ -1529,15 +1556,28 @@
                 window.__sitePlan = paid ? plan : 'free';
                 const names = { free: 'Plano Cadastrado (gratuito)', premium: 'Premium', super_premium: 'Super Premium' };
                 if (statusEl) statusEl.textContent = paid ? `Plano atual: ${names[plan]}` : 'Plano atual: Cadastrado (gratuito)';
-                if (detailEl) detailEl.textContent = paid
-                    ? `Assinatura ${status === 'authorized' ? 'autorizada' : 'ativa'}${data.current_period_end ? ' · período até ' + new Date(data.current_period_end).toLocaleDateString('pt-BR') : ''}.`
-                    : 'Nenhuma assinatura paga confirmada. Você pode continuar no plano gratuito ou contratar um plano.';
+                if (detailEl) {
+                    if (paid) {
+                        detailEl.textContent = `Assinatura ${status === 'authorized' ? 'autorizada' : 'ativa'}${data.current_period_end ? ' · período até ' + new Date(data.current_period_end).toLocaleDateString('pt-BR') : ''}.`;
+                    } else if (['pending', 'authorized'].includes(status) && ['premium', 'super_premium'].includes(plan)) {
+                        detailEl.textContent = 'A assinatura existe, mas o pagamento ainda não foi confirmado pela sincronização. O acesso pago permanece bloqueado até a confirmação.';
+                    } else if (['cancelled', 'paused', 'expired', 'rejected'].includes(status)) {
+                        detailEl.textContent = `A assinatura está com situação "${status}". O acesso pago está bloqueado.`;
+                    } else {
+                        detailEl.textContent = 'Nenhuma assinatura paga confirmada. Você pode continuar no plano gratuito ou contratar um plano.';
+                    }
+                }
                 document.querySelectorAll('#subscription-plan-choices button').forEach(btn => btn.disabled = paid);
                 document.getElementById('subscription-plan-choices')?.classList.toggle('opacity-60', paid);
             } catch (error) {
                 console.error('Erro ao consultar assinatura:', error);
                 if (statusEl) statusEl.textContent = 'Não foi possível consultar seu plano.';
                 if (detailEl) detailEl.textContent = 'Verifique a tabela user_subscriptions e a política RLS de leitura do próprio usuário.';
+            } finally {
+                if (refreshButton) {
+                    refreshButton.disabled = false;
+                    refreshButton.textContent = 'Atualizar situação';
+                }
             }
         }
 
