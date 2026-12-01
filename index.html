@@ -343,7 +343,7 @@
                     </button>
 
                     <!-- Nova aba pública: Condições de Plantio -->
-                    <button type="button" onclick="togglePlantingCalendar(true)" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700">
+                    <button id="planting-calendar-trigger" type="button" onclick="togglePlantingCalendar(true)" class="hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" aria-hidden="true">
                         <i class="fa-solid fa-seedling text-emerald-500"></i>
                         <span>Condições de plantio</span>
                     </button>
@@ -1224,6 +1224,25 @@
             <div class="mt-4 rounded-xl border border-amber-900/70 bg-amber-950/20 p-3">
                 <p class="text-[11px] leading-relaxed text-amber-200"><strong>Nota financeira:</strong> a receita recorrente é uma estimativa bruta baseada na quantidade de assinaturas com status ativo. “Pagamento aprovado” representa o último status registrado no banco, não o saldo disponível nem a conciliação completa do Mercado Pago. Taxas, estornos, reembolsos e liquidação devem ser conferidos no painel do Mercado Pago.</p>
             </div>
+            <div class="mt-4 rounded-xl border border-cyan-800/70 bg-slate-950/70 p-4" aria-labelledby="site-access-title">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 id="site-access-title" class="text-sm font-extrabold text-white"><i class="fa-solid fa-chart-line text-cyan-300 mr-2"></i>Contagem de acessos ao site</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">Visualizações de página registradas, independentemente do tipo de usuário.</p>
+                    </div>
+                    <span class="text-[10px] text-cyan-200">Contagem desde a ativação do registro</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+                    <article class="rounded-lg border border-cyan-800/70 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Total de acessos</span><strong id="access-total" class="block text-2xl font-black text-cyan-200 mt-1">—</strong></article>
+                    <article class="rounded-lg border border-slate-700 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Visitantes</span><strong id="access-visitor" class="block text-xl font-black text-white mt-1">—</strong></article>
+                    <article class="rounded-lg border border-slate-700 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Contas gratuitas</span><strong id="access-free" class="block text-xl font-black text-white mt-1">—</strong></article>
+                    <article class="rounded-lg border border-sky-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Premium</span><strong id="access-premium" class="block text-xl font-black text-sky-200 mt-1">—</strong></article>
+                    <article class="rounded-lg border border-violet-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Super Premium</span><strong id="access-super" class="block text-xl font-black text-violet-200 mt-1">—</strong></article>
+                    <article class="rounded-lg border border-emerald-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Proprietário</span><strong id="access-owner" class="block text-xl font-black text-emerald-200 mt-1">—</strong></article>
+                </div>
+                <p id="access-last-updated" class="text-[10px] text-slate-500 mt-3">Último acesso registrado: —</p>
+                <p class="text-[10px] leading-relaxed text-slate-500 mt-2">Cada carregamento completo da página conta como um acesso. Atualizações/recarregamentos também são contabilizados. A contagem começa após a instalação deste recurso e não recupera visitas anteriores.</p>
+            </div>
             <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span id="fin-last-updated">Última consulta: —</span><span>Dados consultados no Supabase · acesso exclusivo do proprietário</span></div>
         </section>
 
@@ -1483,12 +1502,21 @@
 
         window.__siteUser = null;
         window.__sitePlan = 'free';
+        // Condições de plantio: proprietário ou assinante pago com cobrança aprovada.
+        window.__siteCanAccessPlanting = false;
 
         function setAuthenticatedView(isAuthenticated, email, role = '') {
             const signedIn = !!isAuthenticated;
             const isOwner = signedIn && role === 'owner' && (email || '').toLowerCase() === OWNER_EMAIL;
             window.__siteAuthenticated = signedIn;
             window.__siteIsAdmin = isOwner;
+            // O botão permanece oculto até a assinatura ser confirmada no banco.
+            window.__siteCanAccessPlanting = isOwner;
+            const plantingTrigger = document.getElementById('planting-calendar-trigger');
+            if (plantingTrigger) {
+                plantingTrigger.classList.toggle('hidden', !window.__siteCanAccessPlanting);
+                plantingTrigger.setAttribute('aria-hidden', String(!window.__siteCanAccessPlanting));
+            }
 
             const privateContent = document.getElementById('private-content');
             const privateFooter = document.getElementById('private-footer');
@@ -1548,7 +1576,6 @@
             setAuthenticatedView(true, user.email || '', role);
             closeLoginModal();
             await refreshMySubscription();
-            if (role === 'owner') await refreshFinancialDashboard();
             return true;
         }
 
@@ -1595,8 +1622,17 @@
                 if (error) throw error;
                 const plan = data?.plan_id || 'free';
                 const status = data?.status || 'active';
-                const paid = ['premium','super_premium'].includes(plan) && ['active','authorized'].includes(status);
+                // Somente cobrança aprovada e assinatura ativa libera o módulo.
+                const paid = ['premium','super_premium'].includes(plan)
+                    && status === 'active'
+                    && String(data?.last_payment_status || '').toLowerCase() === 'approved';
                 window.__sitePlan = paid ? plan : 'free';
+                window.__siteCanAccessPlanting = window.__siteIsAdmin === true || paid;
+                const plantingTrigger = document.getElementById('planting-calendar-trigger');
+                if (plantingTrigger) {
+                    plantingTrigger.classList.toggle('hidden', !window.__siteCanAccessPlanting);
+                    plantingTrigger.setAttribute('aria-hidden', String(!window.__siteCanAccessPlanting));
+                }
                 const names = { free: 'Plano Cadastrado (gratuito)', premium: 'Premium', super_premium: 'Super Premium' };
                 if (statusEl) statusEl.textContent = paid ? `Plano atual: ${names[plan]}` : 'Plano atual: Cadastrado (gratuito)';
                 if (detailEl) {
@@ -1614,6 +1650,12 @@
                 document.getElementById('subscription-plan-choices')?.classList.toggle('opacity-60', paid);
             } catch (error) {
                 console.error('Erro ao consultar assinatura:', error);
+                window.__siteCanAccessPlanting = window.__siteIsAdmin === true;
+                const plantingTrigger = document.getElementById('planting-calendar-trigger');
+                if (plantingTrigger) {
+                    plantingTrigger.classList.toggle('hidden', !window.__siteCanAccessPlanting);
+                    plantingTrigger.setAttribute('aria-hidden', String(!window.__siteCanAccessPlanting));
+                }
                 if (statusEl) statusEl.textContent = 'Não foi possível consultar seu plano.';
                 if (detailEl) detailEl.textContent = 'Verifique a tabela user_subscriptions e a política RLS de leitura do próprio usuário.';
             } finally {
@@ -1712,31 +1754,55 @@
             }
         }
 
+        // Registra uma visualização por carregamento, sem enviar e-mail, IP ou dados pessoais.
+        // A classificação (visitante/gratuito/pago/proprietário) é feita no backend, não pelo navegador.
+        async function recordSiteAccess() {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient.functions.invoke('track-site-access', {
+                    body: { page_path: window.location.pathname || '/' }
+                });
+                if (error) console.warn('Não foi possível registrar este acesso:', error.message);
+            } catch (error) {
+                console.warn('Falha ao registrar acesso ao site:', error);
+            }
+        }
+
         // Restaura a sessão existente ao abrir ou atualizar o site.
         (async function initializeSupabaseAuth() {
-            if (!supabaseClient) {
-                setAuthenticatedView(false, '');
-                authMessage('login-message', 'Integração pendente: insira a Project URL e a chave pública do Supabase.');
-                return;
-            }
-
-            supabaseClient.auth.onAuthStateChange((event) => {
-                if (event === 'SIGNED_OUT') { window.__siteUser = null; window.__sitePlan = 'free'; setAuthenticatedView(false, ''); }
-                if (event === 'PASSWORD_RECOVERY') {
-                    document.getElementById('login-modal')?.classList.remove('hidden');
-                    showAuthPanel('update');
-                    authMessage('update-password-message', 'Link validado. Agora escolha sua nova senha.');
+            try {
+                if (!supabaseClient) {
+                    setAuthenticatedView(false, '');
+                    authMessage('login-message', 'Integração pendente: insira a Project URL e a chave pública do Supabase.');
+                    return;
                 }
-            });
 
-            const { data, error } = await supabaseClient.auth.getSession();
-            if (error) {
-                console.error('Erro ao recuperar sessão Supabase:', error);
+                supabaseClient.auth.onAuthStateChange((event) => {
+                    if (event === 'SIGNED_OUT') { window.__siteUser = null; window.__sitePlan = 'free'; setAuthenticatedView(false, ''); }
+                    if (event === 'PASSWORD_RECOVERY') {
+                        document.getElementById('login-modal')?.classList.remove('hidden');
+                        showAuthPanel('update');
+                        authMessage('update-password-message', 'Link validado. Agora escolha sua nova senha.');
+                    }
+                });
+
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) {
+                    console.error('Erro ao recuperar sessão Supabase:', error);
+                    setAuthenticatedView(false, '');
+                    return;
+                }
+                if (data.session) await validateSupabaseAdmin(data.session);
+                else setAuthenticatedView(false, '');
+            } catch (error) {
+                console.error('Falha ao inicializar autenticação:', error);
                 setAuthenticatedView(false, '');
-                return;
+            } finally {
+                // Executa uma única vez por carregamento, após identificar a sessão disponível.
+                await recordSiteAccess();
+                // Atualiza os indicadores depois de gravar esta própria visualização do proprietário.
+                if (window.__siteIsAdmin === true) await refreshFinancialDashboard();
             }
-            if (data.session) await validateSupabaseAdmin(data.session);
-            else setAuthenticatedView(false, '');
         })();
 
         const LAT = -27.634;
@@ -2572,6 +2638,16 @@
         function togglePlantingCalendar(show) {
           const modal = document.getElementById('planting-calendar-modal');
           if (!modal) return;
+          if (show && window.__siteCanAccessPlanting !== true) {
+            if (!window.__siteAuthenticated) {
+              openLoginModal();
+            } else {
+              const detail = document.getElementById('subscription-status-detail');
+              if (detail) detail.textContent = 'Condições de plantio é um recurso exclusivo dos planos Premium e Super Premium com pagamento confirmado.';
+              document.getElementById('subscription-account-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+          }
           modal.classList.toggle('hidden', !show);
           modal.classList.toggle('flex', !!show);
           if (show) {
@@ -2761,6 +2837,15 @@
                 set('fin-cancelled', d.cancelled);
                 set('fin-paused', d.paused);
                 set('fin-other', d.other_inactive);
+                set('access-total', d.total_site_accesses ?? 0);
+                set('access-visitor', d.access_visitors ?? 0);
+                set('access-free', d.access_registered_free ?? 0);
+                set('access-premium', d.access_premium ?? 0);
+                set('access-super', d.access_super_premium ?? 0);
+                set('access-owner', d.access_owner ?? 0);
+                set('access-last-updated', d.last_site_access_at
+                    ? `Último acesso registrado: ${new Date(d.last_site_access_at).toLocaleString('pt-BR')}`
+                    : 'Último acesso registrado: ainda não há registros.');
                 const totalPaid = Number(d.premium || 0) + Number(d.super_premium || 0);
                 const premiumPct = totalPaid ? (Number(d.premium || 0) / totalPaid) * 100 : 0;
                 const superPct = totalPaid ? (Number(d.super_premium || 0) / totalPaid) * 100 : 0;
