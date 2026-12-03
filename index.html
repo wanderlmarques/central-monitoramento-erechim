@@ -325,25 +325,25 @@
                     <div id="header-tools-row" class="flex w-full items-center justify-center gap-3 flex-nowrap whitespace-nowrap overflow-x-auto pb-1">
                     
                     <!-- Tornado Lab Modal Button -->
-                    <button data-auth-required="true" class="auth-gated-trigger hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" onclick="toggleTornadoLabModal(true)" gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700">
+                    <button class="flex flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" onclick="toggleTornadoLabModal(true)" gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700">
                         <i class="fa-solid fa-tornado text-blue-400"></i>
                         <span>Lab Tornado</span>
                     </button>
 
                     <!-- Sites Utilizados Modal Button -->
-                    <button data-auth-required="true" class="auth-gated-trigger hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" onclick="toggleSitesModal(true)" gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700">
+                    <button class="flex flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" onclick="toggleSitesModal(true)" gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700">
                         <i class="fa-solid fa-external-link-alt text-emerald-400"></i>
                         <span>Sites Utilizados</span>
                     </button>
 
 
                     <!-- Análise Avançada: acesso exclusivo a administradores validados -->
-                    <button type="button" data-auth-required="true" class="auth-gated-trigger hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" onclick="toggleAdvancedAnalysis(true)">
+                    <button type="button" class="flex flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" onclick="toggleAdvancedAnalysis(true)">
                         <i class="fa-solid fa-chart-line text-violet-400"></i><span>Análise Avançada</span>
                     </button>
 
                     <!-- Nova aba pública: Condições de Plantio -->
-                    <button id="planting-calendar-trigger" type="button" onclick="togglePlantingCalendar(true)" class="hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" aria-hidden="true">
+                    <button id="planting-calendar-trigger" type="button" onclick="togglePlantingCalendar(true)" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-700" aria-hidden="false">
                         <i class="fa-solid fa-seedling text-emerald-500"></i>
                         <span>Condições de plantio</span>
                     </button>
@@ -359,7 +359,7 @@
                     </button>
                     </div>
                     <!-- Área de login abaixo das abas -->
-                    <div id="admin-status-area" class="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
+                    <div id="admin-status-area" class="hidden" aria-hidden="true">
                         <button id="login-open-button" type="button" onclick="openLoginModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-sky-700 border-sky-600 hover:bg-sky-600 text-white">
                             <i class="fa-solid fa-right-to-bracket"></i><span>Entrar / Acesso restrito</span>
                         </button>
@@ -773,7 +773,7 @@
         </div>
     </div>
 
-\n    <!-- ANÁLISE AVANÇADA: painel administrativo; dados externos são consultados sob demanda -->
+    <!-- ANÁLISE AVANÇADA: painel administrativo; dados externos são consultados sob demanda -->
     <div id="advanced-analysis-modal" class="auth-gated-modal fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[75] hidden flex-col overflow-y-auto p-4 sm:p-6 lg:p-8" role="dialog" aria-modal="true" aria-labelledby="advanced-analysis-title">
       <div class="max-w-7xl mx-auto w-full space-y-6 my-auto text-slate-100">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-violet-700/60 bg-slate-900 p-4 sm:p-6">
@@ -857,14 +857,7 @@
           </div>
         </section>
 
-        <section class="rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3 text-left">
-          <h3 class="font-extrabold text-white"><i class="fa-solid fa-chart-area text-emerald-400 mr-2"></i>Anomalias climáticas e validação de previsão</h3>
-          <p class="text-xs text-slate-400">A comparação climática robusta requer normais oficiais homogêneas e uma série histórica longa. A validação exige armazenar previsões emitidas em cada data e confrontá-las com observações independentes.</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4"><strong class="text-sm text-emerald-300">Anomalias / climatologia</strong><p class="mt-1 text-xs text-slate-400">Não calculadas nesta versão: não há uma normal climatológica oficial vinculada ao mesmo ponto e período de referência. Evita-se comparar períodos incompatíveis.</p></div>
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4"><strong class="text-sm text-emerald-300">Eficácia do modelo</strong><p class="mt-1 text-xs text-slate-400">MAE, RMSE e Brier Score só serão apresentados após criar um banco de previsões arquivadas e observações verificadas. Não há métricas fictícias nesta tela.</p></div>
-          </div>
-        </section>
+        
         <p class="text-[11px] text-slate-500 text-center">Painel experimental para análise técnica. Fontes e horários devem ser conferidos antes de qualquer decisão operacional.</p>
       </div>
     </div>
@@ -1187,7 +1180,7 @@
         </section>
 
         <!-- ÁREA RESTRITA: conteúdo complementar após o painel público -->
-        <div id="private-content" class="hidden" aria-hidden="true">
+        <div id="private-content" aria-hidden="false">
 
         <!-- RADAR / EARTH NULLSCHOOL / WIND / SATELLITE -->
         <section class="space-y-6 mt-10 pt-6 border-t border-slate-800/70">
@@ -1376,7 +1369,7 @@
     </div>
 
     <!-- FOOTER: também restrito a usuários autenticados -->
-    <footer id="private-footer" class="hidden border-t dark:border-slate-900 border-slate-200 dark:bg-slate-950 bg-white py-8 text-center text-xs text-slate-500">
+    <footer id="private-footer" class="border-t dark:border-slate-900 border-slate-200 dark:bg-slate-950 bg-white py-8 text-center text-xs text-slate-500">
         <div class="max-w-7xl mx-auto px-4 space-y-6">
             
             <div class="glass-card max-w-2xl mx-auto rounded-2xl p-5 border border-slate-800 shadow-sm text-center">
@@ -1525,27 +1518,21 @@
             window.__siteAuthenticated = signedIn;
             window.__siteIsAdmin = isOwner;
             if (!isOwner) toggleFinancialDashboard(false);
-            // O botão permanece oculto até a assinatura ser confirmada no banco.
-            window.__siteCanAccessPlanting = isOwner;
+            // A plataforma fica pública. Somente o botão do painel financeiro depende
+            // da validação da conta proprietária no Supabase.
+            window.__siteCanAccessPlanting = true;
             const plantingTrigger = document.getElementById('planting-calendar-trigger');
             if (plantingTrigger) {
-                plantingTrigger.classList.toggle('hidden', !window.__siteCanAccessPlanting);
-                plantingTrigger.setAttribute('aria-hidden', String(!window.__siteCanAccessPlanting));
+                plantingTrigger.classList.remove('hidden');
+                plantingTrigger.setAttribute('aria-hidden', 'false');
             }
-
             const privateContent = document.getElementById('private-content');
             const privateFooter = document.getElementById('private-footer');
-            if (privateContent) {
-                privateContent.classList.toggle('hidden', !isOwner);
-                privateContent.setAttribute('aria-hidden', String(!isOwner));
-            }
-            if (privateFooter) privateFooter.classList.toggle('hidden', !isOwner);
-            // Estes controles continuam exclusivos do proprietário; assinantes não recebem privilégios administrativos.
+            if (privateContent) { privateContent.classList.remove('hidden'); privateContent.setAttribute('aria-hidden', 'false'); }
+            if (privateFooter) privateFooter.classList.remove('hidden');
             document.querySelectorAll('[data-auth-required="true"]').forEach(el => el.classList.toggle('hidden', !isOwner));
-            document.getElementById('login-open-button')?.classList.toggle('hidden', signedIn);
-            document.getElementById('logout-button')?.classList.toggle('hidden', !signedIn);
-            const accountPanel = document.getElementById('subscription-account-panel');
-            if (accountPanel) accountPanel.classList.toggle('hidden', !signedIn);
+            document.getElementById('admin-status-area')?.classList.add('hidden');
+            document.getElementById('subscription-account-panel')?.classList.add('hidden');
 
             const label = document.getElementById('auth-user-label');
             if (label) {
@@ -1553,9 +1540,6 @@
                 label.classList.toggle('hidden', !signedIn);
             }
             if (isOwner) closeLoginModal();
-            else if (!signedIn) ['model-efficacy-modal','tornado-lab-modal','sources-page-modal','sites-modal','advanced-analysis-modal'].forEach(id => {
-                document.getElementById(id)?.classList.add('hidden');
-            });
             return signedIn;
         }
 
@@ -1642,11 +1626,11 @@
                     && status === 'active'
                     && String(data?.last_payment_status || '').toLowerCase() === 'approved';
                 window.__sitePlan = paid ? plan : 'free';
-                window.__siteCanAccessPlanting = window.__siteIsAdmin === true || paid;
+                window.__siteCanAccessPlanting = true;
                 const plantingTrigger = document.getElementById('planting-calendar-trigger');
                 if (plantingTrigger) {
-                    plantingTrigger.classList.toggle('hidden', !window.__siteCanAccessPlanting);
-                    plantingTrigger.setAttribute('aria-hidden', String(!window.__siteCanAccessPlanting));
+                    plantingTrigger.classList.remove('hidden');
+                    plantingTrigger.setAttribute('aria-hidden', 'false');
                 }
                 const names = { free: 'Plano Cadastrado (gratuito)', premium: 'Premium', super_premium: 'Super Premium' };
                 if (statusEl) statusEl.textContent = paid ? `Plano atual: ${names[plan]}` : 'Plano atual: Cadastrado (gratuito)';
@@ -1665,11 +1649,11 @@
                 document.getElementById('subscription-plan-choices')?.classList.toggle('opacity-60', paid);
             } catch (error) {
                 console.error('Erro ao consultar assinatura:', error);
-                window.__siteCanAccessPlanting = window.__siteIsAdmin === true;
+                window.__siteCanAccessPlanting = true;
                 const plantingTrigger = document.getElementById('planting-calendar-trigger');
                 if (plantingTrigger) {
-                    plantingTrigger.classList.toggle('hidden', !window.__siteCanAccessPlanting);
-                    plantingTrigger.setAttribute('aria-hidden', String(!window.__siteCanAccessPlanting));
+                    plantingTrigger.classList.remove('hidden');
+                    plantingTrigger.setAttribute('aria-hidden', 'false');
                 }
                 if (statusEl) statusEl.textContent = 'Não foi possível consultar seu plano.';
                 if (detailEl) detailEl.textContent = 'Verifique a tabela user_subscriptions e a política RLS de leitura do próprio usuário.';
@@ -1747,7 +1731,7 @@
             window.__siteUser = null;
             window.__sitePlan = 'free';
             setAuthenticatedView(false, '');
-            openLoginModal();
+            closeLoginModal();
             authMessage('login-message', 'Sessão encerrada com segurança.');
         }
 
@@ -1817,6 +1801,10 @@
                 await recordSiteAccess();
                 // Atualiza os indicadores depois de gravar esta própria visualização do proprietário.
                 if (window.__siteIsAdmin === true) await refreshFinancialDashboard();
+                // Acesso discreto do proprietário: acrescente ?admin=1 ao endereço do site.
+                if (new URLSearchParams(window.location.search).get('admin') === '1' && window.__siteIsAdmin !== true) {
+                    openLoginModal();
+                }
             }
         })();
 
@@ -1849,11 +1837,9 @@
             }
         }
 
-        // As páginas, ferramentas e modais restritos exigem sessão Supabase ativa.
-        function requireAuthenticatedAccess() {
-            if (!window.__siteAuthenticated) { openLoginModal(); return false; }
-            return true;
-        }
+        // Modo temporário público: módulos informativos ficam disponíveis sem cadastro.
+        // A autenticação Supabase permanece reservada exclusivamente ao painel financeiro.
+        function requireAuthenticatedAccess() { return true; }
         function toggleSourcesPage(show) { if (show && !requireAuthenticatedAccess()) return; const m = document.getElementById('sources-page-modal'); show ? m.classList.remove('hidden') : m.classList.add('hidden'); }
         function toggleSitesModal(show) { if (show && !requireAuthenticatedAccess()) return; const m = document.getElementById('sites-modal'); show ? m.classList.remove('hidden') : m.classList.add('hidden'); }
         function toggleTornadoLabModal(show) { if (show && !requireAuthenticatedAccess()) return; const m = document.getElementById('tornado-lab-modal'); show ? m.classList.remove('hidden') : m.classList.add('hidden'); if (show) loadLabCurrentWeather(); }
@@ -2653,16 +2639,6 @@
         function togglePlantingCalendar(show) {
           const modal = document.getElementById('planting-calendar-modal');
           if (!modal) return;
-          if (show && window.__siteCanAccessPlanting !== true) {
-            if (!window.__siteAuthenticated) {
-              openLoginModal();
-            } else {
-              const detail = document.getElementById('subscription-status-detail');
-              if (detail) detail.textContent = 'Condições de plantio é um recurso exclusivo dos planos Premium e Super Premium com pagamento confirmado.';
-              document.getElementById('subscription-account-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            return;
-          }
           modal.classList.toggle('hidden', !show);
           modal.classList.toggle('flex', !!show);
           if (show) {
@@ -2744,7 +2720,6 @@
         const ADV_LON = -52.274;
         let advancedBusy = false;
         function toggleAdvancedAnalysis(open) {
-            if (open && window.__siteIsAdmin !== true) { openLoginModal(); return; }
             const panel = document.getElementById('advanced-analysis-modal');
             if (!panel) return;
             panel.classList.toggle('hidden', !open);
