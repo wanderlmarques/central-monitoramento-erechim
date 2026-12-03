@@ -348,6 +348,11 @@
                         <span>Condições de plantio</span>
                     </button>
 
+                    <!-- Painel Financeiro: opção exclusiva do proprietário -->
+                    <button type="button" data-auth-required="true" class="auth-gated-trigger hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border border-emerald-800/70 dark:bg-slate-800 dark:text-emerald-300 bg-slate-100 text-emerald-700 text-xs font-semibold transition hover:opacity-80" onclick="toggleFinancialDashboard(true)" aria-controls="financial-dashboard-modal">
+                        <i class="fa-solid fa-chart-pie"></i><span>Painel Financeiro</span>
+                    </button>
+
                     <!-- Theme Toggle -->
                     <button onclick="toggleTheme()" class="p-2 rounded-xl dark:bg-slate-800 dark:text-amber-400 bg-slate-100 text-slate-700 hover:opacity-80 transition" title="Alternar Tema">
                         <i id="theme-icon" class="fa-solid fa-moon"></i>
@@ -1184,68 +1189,6 @@
         <!-- ÁREA RESTRITA: conteúdo complementar após o painel público -->
         <div id="private-content" class="hidden" aria-hidden="true">
 
-        <!-- PAINEL ADMINISTRATIVO FINANCEIRO: exclusivo do proprietário -->
-        <section id="financial-dashboard" class="glass-card rounded-2xl p-5 mt-6 border border-emerald-800/60" aria-labelledby="financial-dashboard-title">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                <div>
-                    <h2 id="financial-dashboard-title" class="text-lg font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-emerald-400"></i> Painel Administrativo Financeiro</h2>
-                    <p class="text-xs text-slate-400 mt-1">Indicadores das assinaturas cadastradas na Central de Monitoramento de Erechim.</p>
-                </div>
-                <button type="button" id="financial-refresh-button" onclick="refreshFinancialDashboard()" class="rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i> Atualizar painel</button>
-            </div>
-            <p id="financial-dashboard-message" class="text-xs text-slate-400 mb-4" role="status" aria-live="polite">Carregando indicadores financeiros...</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                <article class="rounded-xl border border-slate-700 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Total de contas com registro</span><strong id="fin-total" class="block text-2xl font-black text-white mt-1">—</strong><span class="text-[10px] text-slate-500">Inclui contas gratuitas e pagas</span></article>
-                <article class="rounded-xl border border-emerald-800 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Assinaturas ativas</span><strong id="fin-active" class="block text-2xl font-black text-emerald-300 mt-1">—</strong><span class="text-[10px] text-slate-500">Planos pagos com status active</span></article>
-                <article class="rounded-xl border border-sky-800 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Receita recorrente estimada</span><strong id="fin-mrr" class="block text-2xl font-black text-sky-300 mt-1">—</strong><span class="text-[10px] text-slate-500">Soma dos planos ativos, antes de taxas</span></article>
-                <article class="rounded-xl border border-amber-800 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Com pagamento aprovado</span><strong id="fin-approved" class="block text-2xl font-black text-amber-300 mt-1">—</strong><span class="text-[10px] text-slate-500">Conforme último status salvo no Supabase</span></article>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-                <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-                    <h3 class="text-sm font-bold text-white mb-3">Distribuição por plano</h3>
-                    <div class="space-y-3 text-sm">
-                        <div class="flex items-center justify-between gap-3"><span class="text-sky-300">Premium · R$ 9,50/mês</span><strong id="fin-premium" class="text-white">—</strong></div>
-                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="fin-premium-bar" class="h-full bg-sky-500" style="width:0%"></div></div>
-                        <div class="flex items-center justify-between gap-3"><span class="text-violet-300">Super Premium · R$ 14,90/mês</span><strong id="fin-super" class="text-white">—</strong></div>
-                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="fin-super-bar" class="h-full bg-violet-500" style="width:0%"></div></div>
-                        <div class="flex items-center justify-between gap-3"><span class="text-slate-300">Cadastrado / gratuito</span><strong id="fin-free" class="text-white">—</strong></div>
-                    </div>
-                </article>
-                <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-                    <h3 class="text-sm font-bold text-white mb-3">Situação das assinaturas</h3>
-                    <div class="grid grid-cols-2 gap-3 text-sm">
-                        <div><span class="text-slate-400 text-xs">Pendentes</span><strong id="fin-pending" class="block text-xl text-amber-300">—</strong></div>
-                        <div><span class="text-slate-400 text-xs">Canceladas</span><strong id="fin-cancelled" class="block text-xl text-slate-200">—</strong></div>
-                        <div><span class="text-slate-400 text-xs">Pausadas</span><strong id="fin-paused" class="block text-xl text-slate-200">—</strong></div>
-                        <div><span class="text-slate-400 text-xs">Recusadas / expiradas</span><strong id="fin-other" class="block text-xl text-rose-300">—</strong></div>
-                    </div>
-                </article>
-            </div>
-            <div class="mt-4 rounded-xl border border-amber-900/70 bg-amber-950/20 p-3">
-                <p class="text-[11px] leading-relaxed text-amber-200"><strong>Nota financeira:</strong> a receita recorrente é uma estimativa bruta baseada na quantidade de assinaturas com status ativo. “Pagamento aprovado” representa o último status registrado no banco, não o saldo disponível nem a conciliação completa do Mercado Pago. Taxas, estornos, reembolsos e liquidação devem ser conferidos no painel do Mercado Pago.</p>
-            </div>
-            <div class="mt-4 rounded-xl border border-cyan-800/70 bg-slate-950/70 p-4" aria-labelledby="site-access-title">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                        <h3 id="site-access-title" class="text-sm font-extrabold text-white"><i class="fa-solid fa-chart-line text-cyan-300 mr-2"></i>Contagem de acessos ao site</h3>
-                        <p class="text-[10px] text-slate-400 mt-1">Visualizações de página registradas, independentemente do tipo de usuário.</p>
-                    </div>
-                    <span class="text-[10px] text-cyan-200">Contagem desde a ativação do registro</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
-                    <article class="rounded-lg border border-cyan-800/70 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Total de acessos</span><strong id="access-total" class="block text-2xl font-black text-cyan-200 mt-1">—</strong></article>
-                    <article class="rounded-lg border border-slate-700 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Visitantes</span><strong id="access-visitor" class="block text-xl font-black text-white mt-1">—</strong></article>
-                    <article class="rounded-lg border border-slate-700 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Contas gratuitas</span><strong id="access-free" class="block text-xl font-black text-white mt-1">—</strong></article>
-                    <article class="rounded-lg border border-sky-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Premium</span><strong id="access-premium" class="block text-xl font-black text-sky-200 mt-1">—</strong></article>
-                    <article class="rounded-lg border border-violet-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Super Premium</span><strong id="access-super" class="block text-xl font-black text-violet-200 mt-1">—</strong></article>
-                    <article class="rounded-lg border border-emerald-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Proprietário</span><strong id="access-owner" class="block text-xl font-black text-emerald-200 mt-1">—</strong></article>
-                </div>
-                <p id="access-last-updated" class="text-[10px] text-slate-500 mt-3">Último acesso registrado: —</p>
-                <p class="text-[10px] leading-relaxed text-slate-500 mt-2">Cada carregamento completo da página conta como um acesso. Atualizações/recarregamentos também são contabilizados. A contagem começa após a instalação deste recurso e não recupera visitas anteriores.</p>
-            </div>
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span id="fin-last-updated">Última consulta: —</span><span>Dados consultados no Supabase · acesso exclusivo do proprietário</span></div>
-        </section>
-
         <!-- RADAR / EARTH NULLSCHOOL / WIND / SATELLITE -->
         <section class="space-y-6 mt-10 pt-6 border-t border-slate-800/70">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
@@ -1360,6 +1303,77 @@
         </section>
         </div><!-- /#private-content -->
     </main>
+
+    <!-- PAINEL FINANCEIRO: modal acessível somente ao proprietário validado -->
+    <div id="financial-dashboard-modal" class="hidden fixed inset-0 z-[100] overflow-y-auto bg-black/80 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="financial-dashboard-title" aria-hidden="true" onclick="if(event.target===this) toggleFinancialDashboard(false)">
+        <div class="max-w-6xl mx-auto my-4 sm:my-8">
+            <div class="flex justify-end mb-2">
+                <button type="button" onclick="toggleFinancialDashboard(false)" class="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800" aria-label="Fechar painel financeiro"><i class="fa-solid fa-xmark mr-1"></i> Fechar painel</button>
+            </div>
+        <!-- PAINEL ADMINISTRATIVO FINANCEIRO: exclusivo do proprietário -->
+        <section id="financial-dashboard" class="glass-card rounded-2xl p-5 border border-emerald-800/60" aria-labelledby="financial-dashboard-title">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 id="financial-dashboard-title" class="text-lg font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-emerald-400"></i> Painel Administrativo Financeiro</h2>
+                    <p class="text-xs text-slate-400 mt-1">Indicadores das assinaturas cadastradas na Central de Monitoramento de Erechim.</p>
+                </div>
+                <button type="button" id="financial-refresh-button" onclick="refreshFinancialDashboard()" class="rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i> Atualizar painel</button>
+            </div>
+            <p id="financial-dashboard-message" class="text-xs text-slate-400 mb-4" role="status" aria-live="polite">Carregando indicadores financeiros...</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                <article class="rounded-xl border border-slate-700 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Total de contas com registro</span><strong id="fin-total" class="block text-2xl font-black text-white mt-1">—</strong><span class="text-[10px] text-slate-500">Inclui contas gratuitas e pagas</span></article>
+                <article class="rounded-xl border border-emerald-800 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Assinaturas ativas</span><strong id="fin-active" class="block text-2xl font-black text-emerald-300 mt-1">—</strong><span class="text-[10px] text-slate-500">Planos pagos com status active</span></article>
+                <article class="rounded-xl border border-sky-800 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Receita recorrente estimada</span><strong id="fin-mrr" class="block text-2xl font-black text-sky-300 mt-1">—</strong><span class="text-[10px] text-slate-500">Soma dos planos ativos, antes de taxas</span></article>
+                <article class="rounded-xl border border-amber-800 bg-slate-900/80 p-4"><span class="text-xs text-slate-400">Com pagamento aprovado</span><strong id="fin-approved" class="block text-2xl font-black text-amber-300 mt-1">—</strong><span class="text-[10px] text-slate-500">Conforme último status salvo no Supabase</span></article>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+                <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                    <h3 class="text-sm font-bold text-white mb-3">Distribuição por plano</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between gap-3"><span class="text-sky-300">Premium · R$ 9,50/mês</span><strong id="fin-premium" class="text-white">—</strong></div>
+                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="fin-premium-bar" class="h-full bg-sky-500" style="width:0%"></div></div>
+                        <div class="flex items-center justify-between gap-3"><span class="text-violet-300">Super Premium · R$ 14,90/mês</span><strong id="fin-super" class="text-white">—</strong></div>
+                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="fin-super-bar" class="h-full bg-violet-500" style="width:0%"></div></div>
+                        <div class="flex items-center justify-between gap-3"><span class="text-slate-300">Cadastrado / gratuito</span><strong id="fin-free" class="text-white">—</strong></div>
+                    </div>
+                </article>
+                <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                    <h3 class="text-sm font-bold text-white mb-3">Situação das assinaturas</h3>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div><span class="text-slate-400 text-xs">Pendentes</span><strong id="fin-pending" class="block text-xl text-amber-300">—</strong></div>
+                        <div><span class="text-slate-400 text-xs">Canceladas</span><strong id="fin-cancelled" class="block text-xl text-slate-200">—</strong></div>
+                        <div><span class="text-slate-400 text-xs">Pausadas</span><strong id="fin-paused" class="block text-xl text-slate-200">—</strong></div>
+                        <div><span class="text-slate-400 text-xs">Recusadas / expiradas</span><strong id="fin-other" class="block text-xl text-rose-300">—</strong></div>
+                    </div>
+                </article>
+            </div>
+            <div class="mt-4 rounded-xl border border-amber-900/70 bg-amber-950/20 p-3">
+                <p class="text-[11px] leading-relaxed text-amber-200"><strong>Nota financeira:</strong> a receita recorrente é uma estimativa bruta baseada na quantidade de assinaturas com status ativo. “Pagamento aprovado” representa o último status registrado no banco, não o saldo disponível nem a conciliação completa do Mercado Pago. Taxas, estornos, reembolsos e liquidação devem ser conferidos no painel do Mercado Pago.</p>
+            </div>
+            <div class="mt-4 rounded-xl border border-cyan-800/70 bg-slate-950/70 p-4" aria-labelledby="site-access-title">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 id="site-access-title" class="text-sm font-extrabold text-white"><i class="fa-solid fa-chart-line text-cyan-300 mr-2"></i>Contagem de acessos ao site</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">Visualizações de página registradas, independentemente do tipo de usuário.</p>
+                    </div>
+                    <span class="text-[10px] text-cyan-200">Contagem desde a ativação do registro</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+                    <article class="rounded-lg border border-cyan-800/70 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Total de acessos</span><strong id="access-total" class="block text-2xl font-black text-cyan-200 mt-1">—</strong></article>
+                    <article class="rounded-lg border border-slate-700 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Visitantes</span><strong id="access-visitor" class="block text-xl font-black text-white mt-1">—</strong></article>
+                    <article class="rounded-lg border border-slate-700 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Contas gratuitas</span><strong id="access-free" class="block text-xl font-black text-white mt-1">—</strong></article>
+                    <article class="rounded-lg border border-sky-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Premium</span><strong id="access-premium" class="block text-xl font-black text-sky-200 mt-1">—</strong></article>
+                    <article class="rounded-lg border border-violet-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Super Premium</span><strong id="access-super" class="block text-xl font-black text-violet-200 mt-1">—</strong></article>
+                    <article class="rounded-lg border border-emerald-900 bg-slate-900 p-3"><span class="text-[10px] text-slate-400">Proprietário</span><strong id="access-owner" class="block text-xl font-black text-emerald-200 mt-1">—</strong></article>
+                </div>
+                <p id="access-last-updated" class="text-[10px] text-slate-500 mt-3">Último acesso registrado: —</p>
+                <p class="text-[10px] leading-relaxed text-slate-500 mt-2">Cada carregamento completo da página conta como um acesso. Atualizações/recarregamentos também são contabilizados. A contagem começa após a instalação deste recurso e não recupera visitas anteriores.</p>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span id="fin-last-updated">Última consulta: —</span><span>Dados consultados no Supabase · acesso exclusivo do proprietário</span></div>
+        </section>
+
+        </div>
+    </div>
 
     <!-- FOOTER: também restrito a usuários autenticados -->
     <footer id="private-footer" class="hidden border-t dark:border-slate-900 border-slate-200 dark:bg-slate-950 bg-white py-8 text-center text-xs text-slate-500">
@@ -1510,6 +1524,7 @@
             const isOwner = signedIn && role === 'owner' && (email || '').toLowerCase() === OWNER_EMAIL;
             window.__siteAuthenticated = signedIn;
             window.__siteIsAdmin = isOwner;
+            if (!isOwner) toggleFinancialDashboard(false);
             // O botão permanece oculto até a assinatura ser confirmada no banco.
             window.__siteCanAccessPlanting = isOwner;
             const plantingTrigger = document.getElementById('planting-calendar-trigger');
@@ -2804,6 +2819,20 @@
             document.getElementById('advanced-pressure').innerHTML=`<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><span class="text-xs text-slate-400">Pressão inicial</span><strong class="block text-xl text-white">${advFmt(first,1,' hPa')}</strong></div><div><span class="text-xs text-slate-400">Após 24h</span><strong class="block text-xl text-white">${advFmt(last,1,' hPa')}</strong></div><div><span class="text-xs text-slate-400">Variação prevista</span><strong class="block text-xl ${delta<0?'text-amber-300':'text-emerald-300'}">${delta>0?'+':''}${advFmt(delta,1,' hPa')}</strong></div></div><p class="mt-3 text-[11px] text-slate-500">Série prevista de pressão ao nível médio do mar · Open-Meteo · ${new Date(h.time[0]).toLocaleString('pt-BR')}</p>`;
         }
 
+
+        // Abre/fecha o painel financeiro; a autorização é validada pela sessão de proprietário.
+        function toggleFinancialDashboard(show) {
+            const modal = document.getElementById('financial-dashboard-modal');
+            if (!modal) return;
+            if (show && window.__siteIsAdmin !== true) {
+                openLoginModal();
+                return;
+            }
+            modal.classList.toggle('hidden', !show);
+            modal.setAttribute('aria-hidden', String(!show));
+            document.body.classList.toggle('overflow-hidden', !!show);
+            if (show) refreshFinancialDashboard();
+        }
 
         // PAINEL FINANCEIRO: a Edge Function valida novamente o proprietário no servidor.
         function financialMoney(value) {
